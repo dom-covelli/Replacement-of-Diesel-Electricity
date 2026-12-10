@@ -1,0 +1,23 @@
+#!/bin/bash
+set -euo pipefail
+
+OPT_ROOT="/resnick/groups/lewisgroup/Dominic Diesel/Optimized Systems"
+TEMPLATE_XLSX="${OPT_ROOT}/input_template_M_sb_M_d.xlsx"
+PYPSA_SCRIPT="${OPT_ROOT}/clab_pypsa/HPC_run_pypsa.py"
+MISSING_FILE="${OPT_ROOT}/missing_locations_no_wind.csv"
+
+N_ROWS=$(($(wc -l < "$MISSING_FILE") - 1))
+N_TASKS=20
+
+if (( N_ROWS < N_TASKS )); then
+    N_TASKS=$N_ROWS
+fi
+
+echo "Missing rows: $N_ROWS"
+echo "Submitting $N_TASKS array tasks"
+
+sbatch \
+  --array=1-${N_TASKS} \
+  --job-name="M_sb_M_d" \
+  --export=ALL,OPT_ROOT="$OPT_ROOT",TEMPLATE_XLSX="$TEMPLATE_XLSX",PYPSA_SCRIPT="$PYPSA_SCRIPT",MISSING_FILE="$MISSING_FILE",N_ROWS="$N_ROWS",N_TASKS="$N_TASKS" \
+  "${OPT_ROOT}/run_M_sb_M_d.sh"
